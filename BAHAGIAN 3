@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sains Tingkatan 3 - Nota & Kuiz Interaktif</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      },
+      startup: {
+        pageReady: () => {
+          return MathJax.startup.defaultPageReady().then(() => {
+            if (typeof renderMath === 'function') {
+              renderMath();
+            }
+          });
+        }
+      }
+    };
+  </script>
+  <script type="text/javascript" id="MathJax-script" async
+    src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js">
+  </script>
+
+  <style>
+    :root {
+      --primary: #4361EE;
+      --primary-dark: #3A0CA3;
+      --primary-light: #EEF2FF;
+      --secondary: #FF6B6B;
+      --accent: #FFD166;
+      --success: #10B981;
+      --success-bg: #ECFDF5;
+      --danger: #EF476F;
+      --danger-bg: #FEF2F2;
+      --bg-color: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border-color: #E2E8F0;
+      --radius: 16px;
+      --shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 850px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Header Styling */
+    header {
+      background: linear-gradient(135deg, #4361EE, #7209B7);
+      color: white;
+      padding: 24px 16px;
+      text-align: center;
+      position: relative;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      font-weight: 500;
+    }
+
+    /* Navigation Tabs */
+    .tab-nav {
+      display: flex;
+      background: #F1F5F9;
+      border-bottom: 1px solid var(--border-color);
+      padding: 6px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background: rgba(67, 97, 238, 0.05);
+    }
+
+    .tab-btn.active {
+      background: var(--card-bg);
+      color: var(--primary);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      padding: 20px;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Topic Cards */
+    .topic-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+    }
+
+    .topic-card h2 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .topic-card ul {
+      margin-left: 18px;
+      margin-top: 6px;
+    }
+
+    .topic-card li {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    /* Simulators Styling */
+    .sim-box {
+      background: #F8FAFC;
+      border: 2px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .sim-box h4 {
+      font-size: 0.95rem;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .sim-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      margin: 4px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sim-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .thermo-display {
+      height: 120px;
+      width: 26px;
+      background: #E2E8F0;
+      margin: 14px auto;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid #CBD5E1;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .thermo-fill {
+      width: 100%;
+      background: linear-gradient(0deg, #FF416C, #FF4B2B);
+      position: absolute;
+      bottom: 0;
+      height: 40%;
+      transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Quiz Styling */
+    .quiz-header {
+      margin-bottom: 18px;
+    }
+
+    .progress-container {
+      width: 100%;
+      background-color: #E2E8F0;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    .quiz-stats {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .question-card {
+      margin-top: 8px;
+    }
+
+    .question-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      background: #F8FAFC;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .option-btn:hover {
+      background: var(--primary-light);
+      border-color: #C7D2FE;
+    }
+
+    .option-btn.correct {
+      background: var(--success-bg) !important;
+      border-color: var(--success) !important;
+      color: #065F46 !important;
+    }
+
+    .option-btn.wrong {
+      background: var(--danger-bg) !important;
+      border-color: var(--danger) !important;
+      color: #991B1B !important;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: none;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .feedback-box.correct {
+      background: var(--success-bg);
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+    }
+
+    .feedback-box.wrong {
+      background: var(--danger-bg);
+      border: 1px solid #FECACA;
+      color: #991B1B;
+    }
+
+    .next-btn {
+      margin-top: 16px;
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      transition: background 0.2s;
+    }
+
+    .next-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Result Screen */
+    .result-screen {
+      text-align: center;
+      padding: 24px 10px;
+      display: none;
+    }
+
+    .result-score {
+      font-size: 3.2rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin: 12px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .restart-btn {
+      background: var(--success);
+      color: white;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: 700;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.45);
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 4px; }
+      header h1 { font-size: 1.25rem; }
+      .tab-btn { font-size: 0.82rem; padding: 10px 6px; }
+      .question-title { font-size: 0.95rem; }
+      .tab-content { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1>Sains Tingkatan 3 (KSSM)</h1>
+    <p>Ulang Kaji Subtopik Utama & Kuiz Interaktif</p>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('nota', this)">📖 Nota & Simulasi</button>
+    <button class="tab-btn" onclick="switchTab('kuiz', this)">🎯 Kuiz Interaktif (30 Soalan)</button>
+  </div>
+
+  <!-- TAB 1: NOTA & SIMULASI -->
+  <div id="nota" class="tab-content active">
+    
+    <!-- Bab 5: Termokimia -->
+    <div class="topic-card">
+      <h2>🔥 Bab 5: Termokimia (Subtopik 5.1)</h2>
+      <ul>
+        <li><b>Tindak Balas Eksotermik:</b> Bebaskan haba ke persekitaran. Suhu persekitaran <i>meningkat</i>. (Cth: Pelarutan Natrium Hidroksida, $\text{NaOH}$).</li>
+        <li><b>Tindak Balas Endotermik:</b> Serap haba dari persekitaran. Suhu persekitaran <i>menurun</i>. (Cth: Pelarutan Ammonium Klorida, $\text{NH}_4\text{Cl}$).</li>
+      </ul>
+      <div class="sim-box">
+        <h4>🧪 Simulasi Makmal Termokimia</h4>
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 8px;">Klik bahan kimia untuk lihat perubahan suhu:</p>
+        <button class="sim-btn" onclick="runThermoSim('exothermic')">+ Natrium Hidroksida ($\text{NaOH}$)</button>
+        <button class="sim-btn" onclick="runThermoSim('endothermic')">+ Ammonium Klorida ($\text{NH}_4\text{Cl}$)</button>
+        <div class="thermo-display">
+          <div id="thermoBar" class="thermo-fill"></div>
+        </div>
+        <p id="thermoStatus"><b>Suhu Air Awal: $19^\circ\text{C}$</b></p>
+      </div>
+    </div>
+
+    <!-- Bab 1: Rangsangan dan Gerak Balas -->
+    <div class="topic-card">
+      <h2>✋ Bab 1: Gerak Balas Manusia (Subtopik 1.2)</h2>
+      <ul>
+        <li><b>Kulit Manusia:</b> Mempunyai pelbagai reseptor (sentuhan, tekanan, sakit, sejuk, panas).</li>
+        <li><b>Kepekaan Kulit:</b> Hujung jari sangat peka kerana mempunyai kepadatan reseptor sentuhan yang tinggi dan epidermis nipis.</li>
+        <li><b>Aplikasi Suntikan:</b> Suntikan biasa diberikan pada otot deltoid (lengan) atau punggung kerana epidermis/otot tebal & kurang reseptor sakit.</li>
+      </ul>
+    </div>
+
+    <!-- Bab 3: Pengangkutan dalam Tumbuhan -->
+    <div class="topic-card">
+      <h2>🌱 Bab 3: Pengangkutan Tumbuhan (Subtopik 3.4)</h2>
+      <ul>
+        <li><b>Salur Xilem:</b> Mengangkut <i>air dan garam mineral</i> secara sehala dari akar ke daun.</li>
+        <li><b>Salur Floem:</b> Mengangkut <i>hasil fotosintesis (glukosa/sukrosa)</i> dari daun ke seluruh tumbuhan (translokasi).</li>
+        <li><b>Kesan Penjerutan Batang:</b> Bahagian atas ikatan membengkak kerana bahan organik terhalang oleh floem yang rosak.</li>
+      </ul>
+    </div>
+
+    <!-- Bab 4: Siri Kereaktifan Logam -->
+    <div class="topic-card">
+      <h2>⚡ Bab 4: Kereaktifan Logam (Subtopik 4.2)</h2>
+      <ul>
+        <li>Logam bertindak balas dengan gas oksigen membentuk <b>logam oksida</b>.</li>
+        <li>Logam yang lebih reaktif bertindak balas secara sangat cergas dan menyala dengan terang.</li>
+        <li><b>Petua Amali:</b> Lapisan oksida yang pudar/kasar pada permukaan logam perlu digosok dengan <i>kertas pasir</i> sebelum pemanasan.</li>
+      </ul>
+    </div>
+
+    <!-- Bab 7: Tenaga Keupayaan & Kinetik -->
+    <div class="topic-card">
+      <h2>🎢 Bab 7: Tenaga & Kuasa (Subtopik 7.2)</h2>
+      <ul>
+        <li><b>Tenaga Keupayaan Graviti ($E_p$):</b> $E_p = mgh$ (Paling tinggi di kedudukan tertinggi).</li>
+        <li><b>Tenaga Kinetik ($E_k$):</b> $E_k = \frac{1}{2}mv^2$ (Paling tinggi di kedudukan terbawah/paling laju).</li>
+        <li><b>Prinsip Keabadian Tenaga:</b> $E_p$ bertukar kepada $E_k$. Kelajuan maksimum: $v = \sqrt{2gh}$.</li>
+      </ul>
+    </div>
+
+    <!-- Bab 6: Transformer & Grid Nasional -->
+    <div class="topic-card">
+      <h2>🔌 Bab 6: Elektrik & Magnet (Subtopik 6.2 & 6.3)</h2>
+      <ul>
+        <li><b>Nisbah Transformer:</b> $\frac{V_s}{V_p} = \frac{N_s}{N_p}$</li>
+        <li><b>Transformer Injak Naik:</b> $N_s > N_p$ (Meningkatkan voltan). Digunakan di stesen janakuasa untuk mengurangkan kehilangan kuasa ($P = I^2R$) semasa transmisi menerusi Grid Nasional.</li>
+        <li><b>Transformer Injak Turun:</b> $N_s < N_p$ (Mengurangkan voltan untuk kegunaan rumah).</li>
+      </ul>
+      <div class="sim-box">
+        <h4>⚡ Kalkulator Transformer Quick-Sim</h4>
+        <div style="font-size: 0.88rem; margin-bottom: 8px;">
+          <label>Voltan Primer ($V_p$): <b>240 V</b></label><br>
+          <label style="margin-top: 4px; display: inline-block;">Lilitan Primer ($N_p$): </label>
+          <input type="number" id="simNp" value="320" style="width:70px; padding: 4px; text-align:center; border-radius: 6px; border: 1px solid #CBD5E1;"><br>
+          <label style="margin-top: 4px; display: inline-block;">Lilitan Sekunder ($N_s$): </label>
+          <input type="number" id="simNs" value="20" style="width:70px; padding: 4px; text-align:center; border-radius: 6px; border: 1px solid #CBD5E1;"><br>
+        </div>
+        <button class="sim-btn" onclick="calcTransformerSim()">Kira Voltan Sekunder ($V_s$)</button>
+        <p id="transResult" style="margin-top:8px; font-weight:bold; color:var(--primary-dark);"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB 2: KUIZ INTERAKTIF -->
+  <div id="kuiz" class="tab-content">
+    
+    <div id="quiz-container">
+      <div class="quiz-header">
+        <div class="progress-container">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div class="quiz-stats">
+          <span id="question-number">Soalan 1 / 30</span>
+          <span id="score-display">Markah: 0</span>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <div id="question-text" class="question-title">Memuatkan Soalan...</div>
+        <div id="options-container" class="options-grid"></div>
+        
+        <div id="feedback" class="feedback-box"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">Soalan Seterusnya ➔</button>
+      </div>
+    </div>
+
+    <!-- Result Screen -->
+    <div id="result-screen" class="result-screen">
+      <h2>🎉 Tahniah! Anda Telah Tamat Kuiz!</h2>
+      <p style="margin-top:8px; color: var(--text-muted);">Skor Keseluruhan Anda:</p>
+      <div id="final-score" class="result-score">0 / 150</div>
+      <p id="result-message" style="margin-bottom:20px; font-weight:600; font-size: 1.05rem;"></p>
+      <button class="restart-btn" onclick="restartQuiz()">🔄 Cuba Lagi</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Safe helper function to render MathJax equations without throwing iFrame errors
+  function renderMath(element = null) {
+    try {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        const target = element ? [element] : undefined;
+        window.MathJax.typesetPromise(target).catch((err) => console.warn('MathJax handled gracefully:', err));
+      }
+    } catch (e) {
+      console.warn('MathJax load skipped inside iframe:', e);
+    }
+  }
+
+  // Tab Switcher Function
+  function switchTab(tabId, element) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabId).classList.add('active');
+    element.classList.add('active');
+
+    renderMath();
+  }
+
+  // Interactive Simulators Logic
+  function runThermoSim(type) {
+    const bar = document.getElementById('thermoBar');
+    const status = document.getElementById('thermoStatus');
+    if (type === 'exothermic') {
+      bar.style.height = "85%";
+      status.innerHTML = "<span style='color:#E53E3E;'>🔥 Tindak Balas Eksotermik: Suhu Naik ke $34^\\circ\\text{C}$! (Haba Dibebaskan)</span>";
+    } else {
+      bar.style.height = "15%";
+      status.innerHTML = "<span style='color:#3182CE;'>❄️ Tindak Balas Endotermik: Suhu Turun ke $12^\\circ\\text{C}$! (Haba Diserap)</span>";
+    }
+    renderMath(status);
+  }
+
+  function calcTransformerSim() {
+    const Vp = 240;
+    const Np = parseFloat(document.getElementById('simNp').value);
+    const Ns = parseFloat(document.getElementById('simNs').value);
+    const res = document.getElementById('transResult');
+
+    if (Np > 0 && Ns > 0) {
+      const Vs = (Ns / Np) * Vp;
+      const type = Vs < Vp ? "Transformer Injak Turun" : "Transformer Injak Naik";
+      res.innerHTML = `Voltan Sekunder ($V_s$): <b>${Vs.toFixed(2)} V</b> <br><small style='color:#64748B;'>Jenis: ${type}</small>`;
+    } else {
+      res.innerHTML = "Sila masukkan bilangan lilitan yang sah!";
+    }
+    renderMath(res);
+  }
+
+  // 30 Quiz Questions Data Array
+  const quizQuestions = [
+    {
+      q: "1. Tindak balas yang membebaskan haba ke persekitaran dipanggil tindak balas...",
+      options: ["Endotermik", "Eksotermik", "Peneutralan", "Kereaktifan"],
+      answer: 1,
+      explain: "Tindak balas eksotermik membebaskan tenaga haba ke persekitaran, menyebabkan suhu persekitaran meningkat."
+    },
+    {
+      q: "2. Apabila pepejal Natrium Hidroksida dilarutkan dalam air, bacaan suhu termometer meningkat dari $19^\\circ\\text{C}$ ke $34^\\circ\\text{C}$. Apakah jenis tindak balas ini?",
+      options: ["Tindak balas Endotermik", "Tindak balas Eksotermik", "Tindak balas Fizikal", "Tiada perubahan haba"],
+      answer: 1,
+      explain: "Peningkatan bacaan suhu menunjukkan haba dibebaskan ke dalam cecair, maka ia merupakan tindak balas eksotermik."
+    },
+    {
+      q: "3. Apakah fungsi penggunaan cawan polistirena dalam eksperimen termokimia?",
+      options: ["Mempercepatkan tindak balas", "Mengelakkan larutan daripada tumpah", "Bertindak sebagai penebat haba untuk mengurangkan kehilangan haba", "Tindak balas berlaku lebih perlahan"],
+      answer: 2,
+      explain: "Cawan polistirena ialah penebat haba yang baik bagi meminimumkan haba hilang ke persekitaran semasa eksperimen."
+    },
+    {
+      q: "4. Pelarutan garam Ammonium Klorida dalam air menyebabkan bacaan suhu menurun. Tindak balas ini tergolong sebagai...",
+      options: ["Eksotermik", "Endotermik", "Pembakaran", "Pengoksidaan"],
+      answer: 1,
+      explain: "Tindak balas endotermik menyerap tenaga haba dari persekitaran yang menyebabkan suhu persekitaran menurun."
+    },
+    {
+      q: "5. Apakah pemboleh ubah dimanipulasikan dalam eksperimen membandingkan pelarutan $\\text{NaOH}$ dan $\\text{NH}_4\\text{Cl}$ dalam air?",
+      options: ["Isi padu air", "Jenis bahan kimia / garam", "Suhu awal air", "Bekas cawan"],
+      answer: 1,
+      explain: "Jenis bahan kimia yang digunakan diubah (dimanipulasikan) untuk melihat kesannya terhadap perubahan suhu."
+    },
+    {
+      q: "6. Bahagian kulit manusia yang manakah mempunyai kepekaan tertinggi terhadap sentuhan halus?",
+      options: ["Siku", "Hujung jari", "Belakang tangan", "Lengan atas"],
+      answer: 1,
+      explain: "Hujung jari mempunyai kepadatan reseptor sentuhan yang sangat tinggi serta lapisan epidermis yang nipis."
+    },
+    {
+      q: "7. Mengapakah bahagian otot deltoid (lengan atas) sesuai dijadikan lokasi suntikan perubatan?",
+      options: ["Kerana mempunyai kepekaan sentuhan paling tinggi", "Kerana lapisan otot tebal dan kepadatan reseptor sakit yang rendah", "Kerana tidak mempunyai salur darah", "Kerana tiada saraf langsung"],
+      answer: 1,
+      explain: "Kawasan otot tebal dengan sedikit reseptor kesakitan dapat mengurangkan rasa sakit semasa jarum disuntik."
+    },
+    {
+      q: "8. Reseptor yang bertindak balas terhadap rangsangan yang merosakkan tisu dan menyebabkan rasa sakit dinamakan...",
+      options: ["Reseptor Tekanan", "Reseptor Sakit (Nociceptor)", "Reseptor Sejuk", "Reseptor Haba"],
+      answer: 1,
+      explain: "Reseptor sakit mengesan rangsangan yang boleh mencederakan atau merosakkan jaringan tisu badan."
+    },
+    {
+      q: "9. Apakah fungsi kelenjar peluh pada struktur kulit manusia?",
+      options: ["Mencetuskan rasa sakit", "Rembeskan peluh untuk penyejukan sejatan bagi mengawal suhu badan", "Menghasilkan lemak subcutan", "Mengesan sentuhan ringan"],
+      answer: 1,
+      explain: "Kelenjar peluh merembeskan peluh yang mengeluar dan menyejukkan badan menerusi sejatan haba (homeostasis)."
+    },
+    {
+      q: "10. Struktur kulit di bahagian belakang tangan kurang peka terhadap sentuhan halus berbanding tapak tangan kerana...",
+      options: ["Kepadatan reseptor sentuhan adalah lebih rendah", "Kulit belakang tangan tidak mempunyai saraf", "Reseptor haba bertindak balas terlebih dahulu", "Tiada epidermis"],
+      answer: 0,
+      explain: "Bilangan reseptor per unit luas di belakang tangan adalah kurang berbanding di hujung dan tapak tangan."
+    },
+    {
+      q: "11. Tisu vaskular tumbuhan yang bertangggungjawab mengangkut air dan mineral dari akar ke daun ialah...",
+      options: ["Floem", "Xilem", "Epidermis", "Stoma"],
+      answer: 1,
+      explain: "Salur xilem mengangkut air dan garam mineral secara sehala dari bahagian akar ke atas tumbuhan."
+    },
+    {
+      q: "12. Tisu floem berfungsi untuk mengangkut...",
+      options: ["Air dan oksigen", "Hasil fotosintesis (makanan/sukrosa)", "Karbon dioksida sahaja", "Garam mineral terlarut"],
+      answer: 1,
+      explain: "Floem mengangkut makanan (bahan organik seperti sukrosa) dari daun ke seluruh bahagian tumbuhan (translokasi)."
+    },
+    {
+      q: "13. Ali merendam tangkai bunga ros putih ke dalam larutan pewarna merah. Selepas beberapa jam, kelopak menjadi merah. Salur apakah yang membawa pewarna tersebut?",
+      options: ["Floem", "Xilem", "Kutikel", "Kloroplas"],
+      answer: 1,
+      explain: "Larutan cecair diangkut ke atas bunga menerusi salur xilem akibat daya tarikan transpirasi."
+    },
+    {
+      q: "14. Apakah yang berlaku apabila gelang kulit pokok dibuang/dikerat secara membulat pada batang pokok?",
+      options: ["Aliran air terhenti sepenuhnya", "Bahagian atas ikatan membengkak kerana pengumpulan hasil fotosintesis terhalang", "Bahagian bawah membengkak", "Daun akan gugur serta-merta"],
+      answer: 1,
+      explain: "Pemotongan kulit pokok memusnahkan salur floem di bahagian luar, menyebabkan hasil fotosintesis terkumpul di atas ikatan."
+    },
+    {
+      q: "15. Pokok yang terjerut salur floemnya pada jangka masa panjang akhirnya akan mati kerana...",
+      options: ["Akar tidak menerima makanan (glukosa) lalu mati", "Daun tidak menerima air", "Pokok terputus bekalan oksigen", "Xilem tersumbat sepenuhnya"],
+      answer: 0,
+      explain: "Tanpa saluran floem yang berfungsi, makanan dari daun tidak dapat sampai ke akar, menyebabkan akar mati akibat kelaparan."
+    },
+    {
+      q: "16. Apabila dipanaskan dengan oksigen, Logam P terbakar dengan nyalaan terang manakala Logam Q membara perlahan. Logam manakah lebih reaktif?",
+      options: ["Logam Q", "Logam P", "Kedua-duanya sama reaktif", "Tiada yang reaktif"],
+      answer: 1,
+      explain: "Logam yang bertindak balas secara lebih cergas dan terang berada pada kedudukan lebih tinggi dalam Siri Kereaktifan Logam."
+    },
+    {
+      q: "17. Mengapakah permukaan Logam Q yang kasar dan pudar memerlukan pemanasan yang lebih lama sebelum bertindak balas?",
+      options: ["Dilitupi lapisan oksida logam yang menghalang tindak balas", "Logam Q bukan sejenis logam", "Tiada oksigen di persekitaran", "Suhu pembakar bunsen terlalu rendah"],
+      answer: 0,
+      explain: "Lapisan oksida bertindak sebagai penghalang fizikal yang melambatkan pemanasan molekul logam di bahagian dalam."
+    },
+    {
+      q: "18. Apakah tindakan terbaik sebelum memanaskan sampel logam yang permukaannya pudar?",
+      options: ["Mencucinya dengan air suam", "Menggosok permukaan dengan kertas pasir", "Merendam dalam minyak", "Memotong logam menjadi serbuk"],
+      answer: 1,
+      explain: "Penggosokan dengan kertas pasir mengikis lapisan oksida pudar dan mendedahkan permukaan logam tulen."
+    },
+    {
+      q: "19. Siri kereaktifan logam menyusun logam mengikut kecergasan tindak balasnya terhadap gas...",
+      options: ["Hidrogen", "Nitrogen", "Oksigen", "Karbon Dioksida"],
+      answer: 2,
+      explain: "Siri Kereaktifan Logam dibina berdasarkan tindak balas logam terhadap gas oksigen."
+    },
+    {
+      q: "20. Antara unsur berikut, yang manakah BUKAN logam tetapi diletakkan dalam Siri Kereaktifan Logam?",
+      options: ["Karbon dan Hidrogen", "Klorin dan Fluorin", "Helium dan Neon", "Emas dan Perak"],
+      answer: 0,
+      explain: "Karbon dan Hidrogen dimasukkan ke dalam siri untuk menentukan keupayaan pengekstrakan logam daripada bijihnya."
+    },
+    {
+      q: "21. Pada kedudukan manakah seorang murid yang meluncur di papan gelongsor mempunyai Tenaga Keupayaan Graviti ($E_p$) paling TINGGI?",
+      options: ["Di puncak paling atas (sebelum meluncur)", "Di tengah-tengah gelongsor", "Di bahagian paling bawah sejurus sebelum menyentuh tanah", "Apabila sudah berhenti bergerak"],
+      answer: 0,
+      explain: "Tenaga Keupayaan Graviti ($E_p = mgh$) berada pada tahap maksimum pada ketinggian ($h$) yang paling tinggi."
+    },
+    {
+      q: "22. Semasa objek bergerak turun dari kedudukan tinggi, Tenaga Keupayaan Graviti bertukar kepada...",
+      options: ["Tenaga Kimia", "Tenaga Kinetik", "Tenaga Nuklear", "Tenaga Elektrik"],
+      answer: 1,
+      explain: "Berdasarkan Prinsip Keabadian Tenaga, tenaga keupayaan graviti berkurang dan bertukar menjadi tenaga kinetik semasa pergerakan turun."
+    },
+    {
+      q: "23. Apakah formula untuk mengira Tenaga Keupayaan Graviti?",
+      options: ["$E = mc^2$", "$E_p = mgh$", "$E_k = \\frac{1}{2}mv^2$", "$P = IV$"],
+      answer: 1,
+      explain: "Tenaga keupayaan graviti dihitung dengan $m = \\text{jisim (kg)}$, $g = \\text{pecutan graviti (m s}^{-2}\\text{)}$, $h = \\text{ketinggian (m)}$."
+    },
+    {
+      q: "24. Sebuah sfera logam $2\\text{ kg}$ dilepaskan dari ketinggian $2.5\\text{ m}$ ($g = 10\\text{ m s}^{-2}$). Hitung kelajuan maksimum ($v$) sfera tersebut ($v = \\sqrt{2gh}$).",
+      options: ["$5.00\\text{ m s}^{-1}$", "$7.07\\text{ m s}^{-1}$", "$10.00\\text{ m s}^{-1}$", "$50.00\\text{ m s}^{-1}$"],
+      answer: 1,
+      explain: "$v = \\sqrt{2 \\times 10 \\times 2.5} = \\sqrt{50} \\approx 7.07\\text{ m s}^{-1}$."
+    },
+    {
+      q: "25. Di kedudukan manakah Tenaga Kinetik ($E_k$) berada pada tahap paling MAKSIMUM bagi objek yang jatuh bebas?",
+      options: ["Di titik teratas (pegun)", "Di kedudukan paling bawah sejurus sebelum menyentuh tanah", "Separuh daripada ketinggian asal", "Di mana-mana kedudukan nilainya sama"],
+      answer: 1,
+      explain: "Kelajuan paling tinggi dicapai di kedudukan paling bawah, menjadikan tenaga kinetik ($E_k = \\frac{1}{2}mv^2$) pada nilai maksimum."
+    },
+    {
+      q: "26. Transformer yang berfungsi mengurangkan voltan output dikenali sebagai...",
+      options: ["Transformer Injak Naik", "Transformer Injak Turun", "Transformer Penjana", "Transformer A.T."],
+      answer: 1,
+      explain: "Transformer injak turun mengurangkan voltan sekunder di mana bilangan lilitan sekunder kurang daripada lilitan primer ($N_s < N_p$)."
+    },
+    {
+      q: "27. Sebuah transformer mempunyai $V_p = 240\\text{V}$, $V_s = 15\\text{V}$, dan $N_p = 320$ lilitan. Berapakah bilangan lilitan sekunder ($N_s$)?",
+      options: ["10 lilitan", "20 lilitan", "40 lilitan", "80 lilitan"],
+      answer: 1,
+      explain: "$N_s = \\left(\\frac{V_s}{V_p}\\right) \\times N_p = \\left(\\frac{15}{240}\\right) \\times 320 = 20\\text{ lilitan}$."
+    },
+    {
+      q: "28. Mengapakah Transformer Injak Naik digunakan di stesen janakuasa sebelum menyalurkan elektrik ke Rangkaian Grid Nasional?",
+      options: ["Meningkatkan arus elektrik", "Meningkatkan voltan supaya nilai arus berkurang bagi mengurangkan kehilangan haba dalam kabel", "Mengurangkan voltan supaya selamat", "Membuatkan kabel menjadi sejuk"],
+      answer: 1,
+      explain: "Voltan tinggi mengurangkan arus transmisi. Arus yang rendah mengurangkan kehilangan kuasa haba ($P = I^2R$) pada kabel Rangkaian Grid."
+    },
+    {
+      q: "29. Apakah kegunaan teras besi lembut berlamina dalam binaan transformer?",
+      options: ["Mengurangkan kehilangan tenaga akibat arus pusar", "Menjadikan transformer lebih berat", "Mengurangkan nilai voltan", "Mencegah litar pintas"],
+      answer: 0,
+      explain: "Teras besi lembut berlamina diisolasi dengan lapisan varnis untuk meminimumkan kehilangan tenaga haba disebabkan arus pusar."
+    },
+    {
+      q: "30. Apakah jenis bekalan arus yang WAJIB digunakan untuk mengendalikan sebuah transformer?",
+      options: ["Arus Terus (A.T.)", "Arus Ulang-Alik (A.U.)", "Bateri Sel Kering", "Bateri Kereta"],
+      answer: 1,
+      explain: "Transformer hanya berfungsi menggunakan Arus Ulang-Alik (a.u.) kerana ia memerlukan medan magnet yang sentiasa berubah untuk kearuhan."
+    }
+  ];
+
+  // Quiz State Variables
+  let currentQuestion = 0;
+  let score = 0;
+  const pointsPerQuestion = 5;
+
+  function loadQuestion() {
+    const qData = quizQuestions[currentQuestion];
+    
+    document.getElementById('question-number').innerText = `Soalan ${currentQuestion + 1} / ${quizQuestions.length}`;
+    document.getElementById('score-display').innerText = `Markah: ${score}`;
+    
+    const progressPercent = ((currentQuestion + 1) / quizQuestions.length) * 100;
+    document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+    document.getElementById('question-text').innerHTML = qData.q;
+    
+    const optionsContainer = document.getElementById('options-container');
+    optionsContainer.innerHTML = '';
+
+    qData.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerHTML = opt;
+      btn.onclick = () => selectAnswer(idx);
+      optionsContainer.appendChild(btn);
+    });
+
+    document.getElementById('feedback').style.display = 'none';
+    document.getElementById('next-btn').style.display = 'none';
+
+    renderMath();
+  }
+
+  function selectAnswer(selectedIndex) {
+    const qData = quizQuestions[currentQuestion];
+    const optionBtns = document.querySelectorAll('.option-btn');
+    const feedbackBox = document.getElementById('feedback');
+
+    optionBtns.forEach(btn => btn.style.pointerEvents = 'none');
+
+    if (selectedIndex === qData.answer) {
+      optionBtns[selectedIndex].classList.add('correct');
+      score += pointsPerQuestion;
+      document.getElementById('score-display').innerText = `Markah: ${score}`;
+      
+      feedbackBox.className = 'feedback-box correct';
+      feedbackBox.innerHTML = `<b>✅ JAWAPAN BETUL! (+5 Markah)</b><br>${qData.explain}`;
+    } else {
+      optionBtns[selectedIndex].classList.add('wrong');
+      optionBtns[qData.answer].classList.add('correct');
+      
+      feedbackBox.className = 'feedback-box wrong';
+      feedbackBox.innerHTML = `<b>❌ JAWAPAN KURANG TEPAT.</b><br>${qData.explain}`;
+    }
+
+    feedbackBox.style.display = 'block';
+    document.getElementById('next-btn').style.display = 'block';
+
+    renderMath(feedbackBox);
+  }
+
+  function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion < quizQuestions.length) {
+      loadQuestion();
+    } else {
+      showResults();
+    }
+  }
+
+  function showResults() {
+    document.getElementById('quiz-container').style.display = 'none';
+    const resultScreen = document.getElementById('result-screen');
+    resultScreen.style.display = 'block';
+
+    const finalScoreElem = document.getElementById('final-score');
+    const maxScore = quizQuestions.length * pointsPerQuestion;
+    finalScoreElem.innerText = `${score} / ${maxScore}`;
+
+    const msgElem = document.getElementById('result-message');
+    const percentage = (score / maxScore) * 100;
+
+    if (percentage >= 80) {
+      msgElem.innerText = "🌟 Cemerlang! Anda sangat menguasai topik Sains Tingkatan 3 ini!";
+      msgElem.style.color = "#10B981";
+    } else if (percentage >= 50) {
+      msgElem.innerText = "👍 Syabas! Keputusan yang baik, buat ulang kaji sikit lagi!";
+      msgElem.style.color = "#D97706";
+    } else {
+      msgElem.innerText = "💪 Jangan putus asa! Boleh semak nota di Tab 1 dan cuba lagi.";
+      msgElem.style.color = "#EF476F";
+    }
+
+    if (typeof confetti === 'function') {
+      try {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 }
+        });
+      } catch (e) {
+        console.warn('Confetti blocked inside iframe:', e);
+      }
+    }
+  }
+
+  function restartQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    document.getElementById('result-screen').style.display = 'none';
+    document.getElementById('quiz-container').style.display = 'block';
+    loadQuestion();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadQuestion();
+  });
+</script>
+
+</body>
+</html>
